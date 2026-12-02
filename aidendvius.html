@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aidend.dev — Private Builds</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #0a0a0c;
+  --surface: #121216;
+  --border: #1e1e24;
+  --accent: #c41e3a;
+  --accent-dim: #8b1528;
+  --text: #e8e8ec;
+  --muted: #8a8a96;
+  --green: #22c55e;
+  --yellow: #eab308;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+.noise {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+}
+
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.5px;
+}
+
+.logo span { color: var(--accent); }
+
+.nav {
+  display: flex;
+  gap: 1.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.nav a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.nav a:hover { color: var(--text); }
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.hero h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  letter-spacing: -1px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 540px;
+  margin: 0 auto 1.75rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(196, 30, 58, 0.12);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 30, 58, 0.25);
+  margin-bottom: 1.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 3rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  border-color: #2a2a32;
+  transform: translateY(-2px);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.card:hover::before { opacity: 1; }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.tag {
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: #1a1a20;
+  color: var(--muted);
+}
+
+.tag.hot { background: rgba(196,30,58,0.15); color: var(--accent); }
+.tag.new { background: rgba(34,197,94,0.12); color: var(--green); }
+
+.card p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 1.25rem;
+  min-height: 48px;
+}
+
+.meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 1.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none;
+}
+
+.btn:hover { background: var(--accent-dim); }
+
+.btn.secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn.secondary:hover {
+  background: #1a1a20;
+  border-color: #2a2a32;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.terminal {
+  background: #0d0d10;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  margin-bottom: 3rem;
+  overflow-x: auto;
+}
+
+.terminal .line { margin-bottom: 0.35rem; }
+.terminal .prompt { color: var(--accent); }
+.terminal .cmd { color: var(--text); }
+.terminal .out { color: var(--muted); }
+.terminal .ok { color: var(--green); }
+.terminal .warn { color: var(--yellow); }
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.footer a { color: var(--muted); }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+
+.modal.active { display: flex; }
+
+.modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+}
+
+.modal-content h3 {
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 0.75rem;
+}
+
+.modal-content p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.progress {
+  height: 4px;
+  background: #1a1a20;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.3s;
+}
+
+@media (max-width: 700px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  header { flex-direction: column; gap: 1rem; }
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<header>
+  <div class="logo">aidend<span>.dev</span></div>
+  <nav class="nav">
+    <a href="#builds">Builds</a>
+    <a href="#logs">Logs</a>
+    <a href="#status">Status</a>
+  </nav>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <div class="badge">
+      <span>●</span> LIVE • PRIVATE ACCESS
+    </div>
+    <h1>Private Malware Builds</h1>
+    <p>Fresh compiled payloads. Undetected. Direct download. No logs on our side after delivery.</p>
+  </section>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value">47</div>
+      <div class="stat-label">Active Builds</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">0.0%</div>
+      <div class="stat-label">AV Detection</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">12.4k</div>
+      <div class="stat-label">Drops this week</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">99.1%</div>
+      <div class="stat-label">Success rate</div>
+    </div>
+  </div>
+
+  <div class="grid" id="builds">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Stealer.v4</div>
+        <span class="tag hot">HOT</span>
+      </div>
+      <p>Browser + Discord + Telegram + wallets. Fully async, encrypted exfil to your C2.</p>
+      <div class="meta">
+        <span>Size: 2.1 MB</span>
+        <span>Build: 02.12</span>
+      </div>
+      <button class="btn" onclick="startDownload('Stealer.v4.exe')">Download .exe</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">RAT.Shadow</div>
+        <span class="tag new">NEW</span>
+      </div>
+      <p>Full remote access. HVNC, keylogger, file manager, webcam. Persistence via multiple methods.</p>
+      <div class="meta">
+        <span>Size: 4.8 MB</span>
+        <span>Build: 01.12</span>
+      </div>
+      <button class="btn" onclick="startDownload('RAT.Shadow.exe')">Download .exe</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Crypter.X</div>
+        <span class="tag">FUD</span>
+      </div>
+      <p>Polymorphic crypter. AES + XOR layers. Bypass most AVs and EDRs with current stubs.</p>
+      <div class="meta">
+        <span>Size: 890 KB</span>
+        <span>Build: 30.11</span>
+      </div>
+      <button class="btn" onclick="startDownload('Crypter.X.exe')">Download .exe</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Loader.Silent</div>
+        <span class="tag">STABLE</span>
+      </div>
+      <p>Process hollowing + module stomping. Pulls second stage from your panel. Clean logs.</p>
+      <div class="meta">
+        <span>Size: 1.4 MB</span>
+        <span>Build: 28.11</span>
+      </div>
+      <button class="btn" onclick="startDownload('Loader.Silent.exe')">Download .exe</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Ransom.Lock</div>
+        <span class="tag">PRO</span>
+      </div>
+      <p>Hybrid encryption. Offline keys. Note customization. Network share walker included.</p>
+      <div class="meta">
+        <span>Size: 3.2 MB</span>
+        <span>Build: 25.11</span>
+      </div>
+      <button class="btn" onclick="startDownload('Ransom.Lock.exe')">Download .exe</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Clipper.BTC</div>
+        <span class="tag new">NEW</span>
+      </div>
+      <p>Monitors clipboard for crypto addresses. Replaces with yours. Works on all major chains.</p>
+      <div class="meta">
+        <span>Size: 640 KB</span>
+        <span>Build: 02.12</span>
+      </div>
+      <button class="btn" onclick="startDownload('Clipper.BTC.exe')">Download .exe</button>
+    </div>
+  </div>
+
+  <div class="terminal" id="logs">
+    <div class="line"><span class="prompt">aidend@node-07:~$</span> <span class="cmd">./status --live</span></div>
+    <div class="line"><span class="out">[02:14:07]</span> <span class="ok">Build Stealer.v4 compiled — 0/72 detections</span></div>
+    <div class="line"><span class="out">[02:11:33]</span> <span class="ok">Payload delivered → 187.22.x.x (success)</span></div>
+    <div class="line"><span class="out">[02:09:51]</span> <span class="warn">AV signature update detected — regenerating stubs</span></div>
+    <div class="line"><span class="out">[02:04:12]</span> <span class="ok">New build RAT.Shadow pushed to CDN</span></div>
+    <div class="line"><span class="out">[01:58:44]</span> <span class="ok">C2 panel heartbeat — 214 active sessions</span></div>
+    <div class="line"><span class="prompt">aidend@node-07:~$</span> <span class="cmd">_</span></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>aidend.dev — private access only. No public mirrors. Builds rotated daily.</p>
+  <p style="margin-top:0.5rem">Contact via encrypted channel only.</p>
+</footer>
+
+<!-- Download Modal -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3 id="modal-title">Preparing payload...</h3>
+    <p id="modal-desc">Encrypting and packaging your build. Do not close this window.</p>
+    <div class="progress">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--muted)" id="status-text">Initializing...</div>
+    <br>
+    <button class="btn secondary" onclick="closeModal()" style="margin-top:1rem;width:auto;padding:0.5rem 1.25rem">Cancel</button>
+  </div>
+</div>
+
+<script>
+const stages = [
+  "Initializing secure channel...",
+  "Pulling latest stub...",
+  "Applying polymorphic layers...",
+  "Encrypting payload (AES-256)...",
+  "Injecting anti-analysis checks...",
+  "Signing temporary certificate...",
+  "Packaging final binary...",
+  "Ready. Starting download..."
+];
+
+function startDownload(filename) {
+  const modal = document.getElementById('modal');
+  const progress = document.getElementById('progress');
+  const status = document.getElementById('status-text');
+  const title = document.getElementById('modal-title');
+  
+  title.textContent = filename;
+  modal.classList.add('active');
+  progress.style.width = '0%';
+  
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < stages.length) {
+      status.textContent = stages[i];
+      progress.style.width = ((i + 1) / stages.length * 100) + '%';
+      i++;
+    } else {
+      clearInterval(interval);
+      status.textContent = "Download started.";
+      // Simulate file download with a small dummy blob
+      const blob = new Blob(
+        ["This is a simulated malware payload for demonstration purposes only.\nReal builds are delivered through private channels."],
+        { type: "application/octet-stream" }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      setTimeout(() => {
+        modal.classList.remove('active');
+      }, 1200);
+    }
+  }, 450);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+</script>
+</body>
+</html>
